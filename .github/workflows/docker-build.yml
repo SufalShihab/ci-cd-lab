@@ -1,0 +1,20 @@
+name: Build Docker Image
+
+# কখন এই পাইপলাইনটি চলবে? (যখন main ব্রাঞ্চে কোড পুশ হবে)
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    # গিটহাবের একটি লেটেস্ট Ubuntu মেশিনে এটি চলবে
+    runs-on: ubuntu-latest
+
+    steps:
+    # ১. গিটহাব আমাদের কোডটি ওই মেশিনে নিয়ে আসবে
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # ২. ডকার ইমেজ বিল্ড করা (আমরা আগেরবারের মতোই কমান্ড দিচ্ছি)
+    - name: Build the Docker image
+      run: docker build -t my-web-app:latest .
