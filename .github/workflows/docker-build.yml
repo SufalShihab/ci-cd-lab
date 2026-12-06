@@ -1,20 +1,28 @@
-name: Build Docker Image
+name: CI/CD Pipeline
 
-# কখন এই পাইপলাইনটি চলবে? (যখন main ব্রাঞ্চে কোড পুশ হবে)
 on:
   push:
     branches: [ "main" ]
 
 jobs:
-  build:
-    # গিটহাবের একটি লেটেস্ট Ubuntu মেশিনে এটি চলবে
+  build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-    # ১. গিটহাব আমাদের কোডটি ওই মেশিনে নিয়ে আসবে
     - name: Checkout Code
       uses: actions/checkout@v3
 
-    # ২. ডকার ইমেজ বিল্ড করা (আমরা আগেরবারের মতোই কমান্ড দিচ্ছি)
+    # ১. Docker Hub-এ লগইন করা
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    # ২. Docker Image বিল্ড করা
     - name: Build the Docker image
-      run: docker build -t my-web-app:latest .
+      run: docker build -t ${{ secrets.DOCKER_USERNAME }}/my-web-app:latest .
+
+    # ৩. Docker Hub-এ ইমেজ পুশ করা (CD-র প্রথম ধাপ)
+    - name: Push the Docker image
+      run: docker push ${{ secrets.DOCKER_USERNAME }}/my-web-app:latest
